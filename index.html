@@ -1,0 +1,1414 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="description" content="Recuperamos facturas del Estado con más de 30 días de atraso. Identificamos, priorizamos y gestionamos hasta pago (facturas aceptadas y no pagadas)." />
+  <title>[Tu Empresa] — Recuperación de facturas del Estado (>30 días)</title>
+
+  <style>
+    :root{
+      --bg: #0b1020;
+      --panel: rgba(255,255,255,.06);
+      --panel2: rgba(255,255,255,.08);
+      --stroke: rgba(255,255,255,.12);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.70);
+      --muted2: rgba(255,255,255,.58);
+      --brand: #7c3aed; /* violeta */
+      --brand2: #22c55e; /* verde */
+      --warn: #fbbf24;
+      --shadow: 0 22px 70px rgba(0,0,0,.45);
+      --radius: 18px;
+      --radius2: 26px;
+      --max: 1280px;
+      --font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--font);
+      color:var(--text);
+      background:
+        radial-gradient(1200px 700px at 20% -10%, rgba(124,58,237,.45), transparent 55%),
+        radial-gradient(900px 600px at 90% 10%, rgba(34,197,94,.28), transparent 55%),
+        radial-gradient(800px 600px at 50% 110%, rgba(251,191,36,.12), transparent 55%),
+        var(--bg);
+      overflow-x:hidden;
+      line-height:1.45;
+    }
+
+    a{color:inherit}
+    p, li, summary, .btn, .pill, .badge{ overflow-wrap:anywhere; }
+    .wrap{max-width:var(--max); margin:0 auto; padding:0 clamp(16px, 2.2vw, 34px);}
+    .pill{
+      display:inline-flex; align-items:center; gap:10px;
+      padding:8px 12px; border-radius:999px;
+      background:rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.10);
+      color:var(--muted);
+      font-size:13px;
+      backdrop-filter: blur(10px);
+    }
+    .dot{
+      width:9px;height:9px;border-radius:999px;
+      background:linear-gradient(135deg,var(--brand),#a78bfa);
+      box-shadow:0 0 0 6px rgba(124,58,237,.18);
+    }
+
+    /* Header */
+    header{
+      position:sticky; top:0; z-index:50;
+      background:linear-gradient(to bottom, rgba(11,16,32,.72), rgba(11,16,32,.35));
+      backdrop-filter: blur(12px);
+      border-bottom:1px solid rgba(255,255,255,.08);
+    }
+    .nav{
+      display:flex; align-items:center; justify-content:space-between;
+      padding:14px 0;
+      gap:16px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:12px;
+      font-weight:700; letter-spacing:.2px;
+      min-width:0;
+    }
+    .brandtext{display:flex; flex-direction:column; min-width:0;}
+    .brandtitle{font-size:14px; line-height:1.1;}
+    .brandsub{font-size:12px; color:var(--muted2); font-weight:600; margin-top:2px; overflow-wrap:anywhere;}
+    .logo{
+      width:38px;height:38px;border-radius:12px;
+      background:
+        radial-gradient(18px 18px at 30% 30%, rgba(255,255,255,.18), transparent 55%),
+        linear-gradient(135deg, rgba(124,58,237,.95), rgba(34,197,94,.70));
+      box-shadow: 0 16px 40px rgba(124,58,237,.22);
+      border:1px solid rgba(255,255,255,.10);
+    }
+    .navlinks{
+      display:flex; align-items:center; gap:18px;
+      color:var(--muted);
+      font-size:14px;
+    }
+    .navlinks a{
+      text-decoration:none; padding:8px 10px; border-radius:10px;
+      transition: background .2s ease, color .2s ease;
+    }
+    .navlinks a:hover{ background:rgba(255,255,255,.06); color:var(--text); }
+    .navcta{ display:flex; align-items:center; gap:10px; }
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center; gap:10px;
+      padding:11px 14px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.06);
+      color:var(--text);
+      text-decoration:none;
+      font-weight:600;
+      font-size:14px;
+      cursor:pointer;
+      transition: transform .15s ease, background .2s ease, border-color .2s ease;
+      user-select:none;
+      white-space:nowrap;
+    }
+    .btn:hover{ transform: translateY(-1px); background:rgba(255,255,255,.09); border-color:rgba(255,255,255,.18); }
+    .btn.primary{
+      background: linear-gradient(135deg, rgba(124,58,237,.95), rgba(167,139,250,.75));
+      border-color: rgba(167,139,250,.35);
+      box-shadow: 0 18px 50px rgba(124,58,237,.22);
+    }
+    .btn.primary:hover{ background: linear-gradient(135deg, rgba(124,58,237,1), rgba(167,139,250,.85)); }
+    .btn.secondary{
+      background: linear-gradient(135deg, rgba(34,197,94,.90), rgba(34,197,94,.55));
+      border-color: rgba(34,197,94,.35);
+      box-shadow: 0 18px 50px rgba(34,197,94,.16);
+    }
+
+    /* Mobile nav */
+    .hamb{ display:none; }
+    @media (max-width: 920px){
+      .navlinks{ display:none; }
+      .hamb{
+        display:inline-flex; padding:10px 12px;
+        border-radius:12px; border:1px solid rgba(255,255,255,.12);
+        background:rgba(255,255,255,.06);
+      }
+      .navcta .btn{ display:none; }
+      .navcta .btn.primary{ display:inline-flex; }
+      .mobilemenu{
+        display:none;
+        padding:10px 0 16px 0;
+      }
+      .mobilemenu.open{ display:block; }
+      .mobilemenu a{
+        display:block;
+        text-decoration:none;
+        padding:12px 12px;
+        border-radius:14px;
+        color:var(--muted);
+        border:1px solid rgba(255,255,255,.08);
+        background:rgba(255,255,255,.03);
+        margin-top:10px;
+      }
+      .mobilemenu a:hover{ color:var(--text); background:rgba(255,255,255,.06); }
+    }
+
+    /* Hero */
+    .hero{
+      padding: clamp(44px, 5.2vw, 64px) 0 clamp(18px, 3vw, 30px) 0;
+      position:relative;
+      min-height: calc(100vh - 84px);
+      display:flex;
+      align-items:center;
+    }
+    .grid-hero{
+      display:grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+      gap: clamp(14px, 2.2vw, 26px);
+      align-items:stretch;
+    }
+    @media (max-width: 980px){
+      .grid-hero{ grid-template-columns: 1fr; }
+    }
+
+    .h1{
+      font-size: clamp(28px, 3.4vw, 46px);
+      line-height:1.08;
+      margin:14px 0 14px 0;
+      letter-spacing:-.6px;
+    }
+    .lead{
+      font-size: clamp(15px, 1.2vw, 18px);
+      color:var(--muted);
+      margin:0 0 18px 0;
+      max-width:62ch;
+    }
+
+    .panel{
+      background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.04));
+      border:1px solid rgba(255,255,255,.12);
+      border-radius: var(--radius2);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position:relative;
+    }
+    .panel::before{
+      content:"";
+      position:absolute; inset:-2px;
+      background:
+        radial-gradient(600px 220px at 20% 0%, rgba(124,58,237,.22), transparent 55%),
+        radial-gradient(520px 260px at 100% 20%, rgba(34,197,94,.16), transparent 55%);
+      pointer-events:none;
+    }
+    .panel > *{ position:relative; }
+
+    .hero-card{
+      padding:22px;
+    }
+    .hero-cta{
+      display:flex; flex-wrap:wrap; gap:12px;
+      margin-top:18px;
+    }
+    .subnote{
+      margin-top:12px;
+      color:var(--muted2);
+      font-size:13px;
+      display:flex; gap:10px; align-items:flex-start;
+    }
+    .check{
+      width:18px; height:18px; border-radius:6px;
+      background:rgba(34,197,94,.16);
+      border:1px solid rgba(34,197,94,.28);
+      display:inline-flex; align-items:center; justify-content:center;
+      flex:0 0 auto;
+      margin-top:1px;
+    }
+    .check svg{ width:12px; height:12px; }
+
+    /* Right info card */
+    .hero-side{ padding:18px; }
+    .side-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .badge{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 10px;
+      border-radius:999px;
+      background:rgba(34,197,94,.12);
+      border:1px solid rgba(34,197,94,.25);
+      color:rgba(255,255,255,.88);
+      font-size:12px;
+      white-space:nowrap;
+    }
+    .badge .mini{
+      width:8px; height:8px; border-radius:999px;
+      background:rgba(34,197,94,.95);
+      box-shadow:0 0 0 6px rgba(34,197,94,.12);
+    }
+    .kpis{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+      margin-top:14px;
+    }
+    .kpi{
+      padding:14px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.10);
+      background:rgba(255,255,255,.04);
+    }
+    .kpi .n{
+      font-size:18px;
+      font-weight:800;
+      letter-spacing:-.2px;
+      margin-bottom:4px;
+    }
+    .kpi .t{ color:var(--muted); font-size:13px; }
+    .side-list{
+      margin-top:14px;
+      padding:14px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.10);
+      background:rgba(255,255,255,.03);
+    }
+    .side-list h3{
+      margin:0 0 10px 0;
+      font-size:14px;
+      letter-spacing:.2px;
+    }
+    .bul{
+      display:grid; gap:9px;
+      color:var(--muted);
+      font-size:13px;
+      margin:0; padding:0;
+      list-style:none;
+    }
+    .bul li{ display:flex; gap:10px; align-items:flex-start; }
+    .ic{
+      width:22px; height:22px; border-radius:10px;
+      background:rgba(124,58,237,.14);
+      border:1px solid rgba(124,58,237,.22);
+      display:flex; align-items:center; justify-content:center;
+      flex:0 0 auto;
+      margin-top:1px;
+    }
+    .ic svg{ width:14px; height:14px; opacity:.95; }
+
+    /* Sections */
+    section{ padding: clamp(26px, 4vw, 44px) 0; }
+    .section-title{
+      display:flex; align-items:flex-end; justify-content:space-between; gap:18px;
+      margin-bottom:16px;
+    }
+    .section-title h2{
+      margin:0;
+      font-size: clamp(18px, 1.8vw, 26px);
+      letter-spacing:-.3px;
+    }
+    .section-title p{
+      margin:0;
+      color:var(--muted);
+      max-width:62ch;
+      font-size:14px;
+    }
+
+    .cards{
+      display:grid; grid-template-columns: repeat(3, 1fr);
+      gap: clamp(12px, 1.8vw, 18px);
+    }
+    @media (max-width: 980px){
+      .cards{ grid-template-columns: 1fr; }
+    }
+    .card{
+      padding:18px;
+      border-radius: var(--radius);
+      border:1px solid rgba(255,255,255,.12);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      box-shadow: 0 18px 45px rgba(0,0,0,.18);
+      position:relative;
+      overflow:hidden;
+    }
+    .card::after{
+      content:"";
+      position:absolute; inset:-1px;
+      background: radial-gradient(420px 140px at 20% 0%, rgba(255,255,255,.09), transparent 60%);
+      pointer-events:none;
+    }
+    .card > *{ position:relative; }
+    .card h3{ margin:10px 0 6px 0; font-size:16px; letter-spacing:-.2px; }
+    .card p{ margin:0; color:var(--muted); font-size:14px; }
+
+    .iconbig{
+      width:44px; height:44px; border-radius:16px;
+      background:rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.12);
+      display:flex; align-items:center; justify-content:center;
+    }
+    .iconbig svg{ width:20px; height:20px; opacity:.95; }
+
+    /* Steps */
+    .steps{
+      display:grid; grid-template-columns: .9fr 1.1fr;
+      gap: clamp(12px, 1.8vw, 18px);
+      align-items:stretch;
+    }
+    @media (max-width: 980px){
+      .steps{ grid-template-columns: 1fr; }
+    }
+    .stepbox{
+      padding:18px;
+      border-radius: var(--radius);
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.04);
+    }
+    .step{
+      display:flex; gap:12px; align-items:flex-start;
+      padding:12px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.08);
+      background:rgba(255,255,255,.03);
+      margin-top:10px;
+    }
+    .num{
+      width:32px;height:32px;border-radius:12px;
+      background:linear-gradient(135deg, rgba(124,58,237,.95), rgba(34,197,94,.55));
+      display:flex; align-items:center; justify-content:center;
+      font-weight:800;
+      border:1px solid rgba(255,255,255,.12);
+      flex:0 0 auto;
+    }
+    .step h4{ margin:0 0 3px 0; font-size:14px; }
+    .step p{ margin:0; color:var(--muted); font-size:13px; }
+
+    /* Pricing */
+    .pricing-grid{
+      display:grid; grid-template-columns: 1fr 1fr;
+      gap: clamp(12px, 1.8vw, 18px);
+      align-items:stretch;
+    }
+    @media (max-width: 980px){
+      .pricing-grid{ grid-template-columns: 1fr; }
+    }
+    .price{
+      padding:20px;
+      border-radius: var(--radius2);
+      border:1px solid rgba(255,255,255,.12);
+      background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.03));
+      position:relative;
+      overflow:hidden;
+    }
+    .price::before{
+      content:"";
+      position:absolute; inset:-2px;
+      background: radial-gradient(560px 240px at 20% 0%, rgba(34,197,94,.18), transparent 60%);
+      pointer-events:none;
+    }
+    .price.pro::before{
+      background: radial-gradient(560px 240px at 20% 0%, rgba(124,58,237,.22), transparent 60%);
+    }
+    .price > *{ position:relative; }
+    .pricehead{
+      display:flex; align-items:flex-start; justify-content:space-between; gap:12px;
+      margin-bottom:10px;
+    }
+    .tag{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:7px 10px; border-radius:999px;
+      font-size:12px; color:rgba(255,255,255,.88);
+      border:1px solid rgba(255,255,255,.14);
+      background:rgba(255,255,255,.06);
+      white-space:nowrap;
+    }
+    .tag.purple{
+      border-color: rgba(167,139,250,.35);
+      background: rgba(124,58,237,.16);
+    }
+    .tag.green{
+      border-color: rgba(34,197,94,.35);
+      background: rgba(34,197,94,.14);
+    }
+    .price h3{ margin:0; font-size:18px; letter-spacing:-.2px; }
+    .price p{ margin:0; color:var(--muted); font-size:14px; }
+    .big{
+      font-size:34px; font-weight:900;
+      letter-spacing:-.8px;
+      margin:14px 0 4px 0;
+    }
+    .big small{
+      font-size:14px; font-weight:700; color:var(--muted);
+      letter-spacing:0;
+    }
+    .feat{
+      margin:14px 0 0 0;
+      padding:0; list-style:none;
+      display:grid; gap:10px;
+      color:var(--muted);
+      font-size:14px;
+    }
+    .feat li{ display:flex; gap:10px; align-items:flex-start; }
+    .tick{
+      width:20px;height:20px;border-radius:8px;
+      background:rgba(34,197,94,.16);
+      border:1px solid rgba(34,197,94,.28);
+      display:flex; align-items:center; justify-content:center;
+      flex:0 0 auto;
+      margin-top:1px;
+    }
+    .tick svg{ width:12px; height:12px; }
+
+    .disclaimer{
+      margin-top:12px;
+      font-size:12px;
+      color:var(--muted2);
+      border-top:1px solid rgba(255,255,255,.10);
+      padding-top:12px;
+    }
+
+    /* FAQ */
+    .faq{
+      display:grid; grid-template-columns: 1fr 1fr;
+      gap:14px;
+    }
+    @media (max-width: 980px){
+      .faq{ grid-template-columns: 1fr; }
+    }
+    details{
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.04);
+      border-radius: var(--radius);
+      padding:14px 16px;
+    }
+    summary{
+      cursor:pointer;
+      list-style:none;
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      font-weight:700;
+      font-size:14px;
+    }
+    summary::-webkit-details-marker{display:none}
+    details p{
+      margin:10px 0 0 0;
+      color:var(--muted);
+      font-size:14px;
+    }
+    .chev{
+      width:24px;height:24px;border-radius:10px;
+      border:1px solid rgba(255,255,255,.14);
+      background:rgba(255,255,255,.06);
+      display:flex; align-items:center; justify-content:center;
+      flex:0 0 auto;
+      transition: transform .15s ease;
+    }
+    details[open] .chev{ transform: rotate(180deg); }
+
+    /* Contact */
+    .contact{
+      display:grid; grid-template-columns: 1.05fr .95fr;
+      gap:14px;
+      align-items:stretch;
+    }
+    @media (max-width: 980px){
+      .contact{ grid-template-columns: 1fr; }
+    }
+    .form{
+      padding:18px;
+      border-radius: var(--radius2);
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.04);
+      box-shadow: 0 18px 50px rgba(0,0,0,.18);
+    }
+    label{
+      display:block;
+      font-size:13px;
+      color:var(--muted);
+      margin:12px 0 6px 0;
+    }
+    input, textarea, select{
+      width:100%;
+      padding:12px 12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(11,16,32,.35);
+      color:var(--text);
+      outline:none;
+      transition:border-color .2s ease, background .2s ease;
+    }
+    input:focus, textarea:focus, select:focus{
+      border-color: rgba(167,139,250,.45);
+      background:rgba(11,16,32,.50);
+    }
+    textarea{ min-height:110px; resize:vertical; }
+    .row{ display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+    @media (max-width: 560px){
+      .row{ grid-template-columns: 1fr; }
+    }
+    .helper{
+      color:var(--muted2);
+      font-size:12px;
+      margin-top:10px;
+    }
+    .alert{
+      display:none;
+      margin-top:12px;
+      padding:12px;
+      border-radius:14px;
+      border:1px solid rgba(34,197,94,.28);
+      background:rgba(34,197,94,.10);
+      color:rgba(255,255,255,.88);
+      font-size:13px;
+    }
+    .alert.err{
+      border-color: rgba(251,191,36,.35);
+      background: rgba(251,191,36,.10);
+    }
+
+    /* Footer */
+    footer{
+      padding:34px 0;
+      border-top:1px solid rgba(255,255,255,.08);
+      color:var(--muted2);
+      font-size:13px;
+    }
+    .foot{
+      display:flex; align-items:flex-start; justify-content:space-between; gap:16px;
+      flex-wrap:wrap;
+    }
+    .foot a{ color:rgba(255,255,255,.76); text-decoration:none; }
+    .foot a:hover{ text-decoration:underline; }
+
+    /* Utility */
+    .spacer{ height:10px; }
+    .muted{ color:var(--muted); }
+    .divider{ height:1px; background:rgba(255,255,255,.08); margin:18px 0; }
+
+    /* Extra-small devices */
+    @media (max-width: 520px){
+      .wrap{ padding:0 16px; }
+      .kpis{ grid-template-columns: 1fr; }
+      .badge{ white-space:normal; }
+    }
+    @media (max-width: 420px){
+      .hero{ padding:44px 0 22px 0; }
+      .pill{ flex-wrap:wrap; gap:8px; font-size:12px; }
+      .brandsub{ display:none; }
+      .nav{ gap:12px; }
+      .hero-cta .btn, .form .btn{ width:100%; justify-content:center; white-space:normal; }
+      .hero-cta{ gap:10px; }
+      .btn{ padding:12px 14px; }
+      input, textarea, select{ font-size:16px; } /* iOS zoom prevention */
+    }
+    @media (max-width: 360px){
+      .wrap{ padding:0 14px; }
+      .logo{ width:34px; height:34px; border-radius:11px; }
+      .brandtitle{ font-size:13px; }
+      .h1{ letter-spacing:-.4px; }
+    }
+
+    /* Prevent grid items from forcing overflow */
+    .grid-hero > *, .steps > *, .contact > *{ min-width:0; }
+
+    .tiny{ font-size:12px; color:var(--muted2); }
+  
+    /* Ultra-wide optimization: use space better while keeping readability */
+    @media (min-width: 1400px){
+      :root{ --max: 1320px; }
+    }
+    @media (min-width: 1700px){
+      :root{ --max: 1440px; }
+    }
+
+    /* Mobile: avoid forced tall hero */
+    @media (max-width: 980px){
+      .hero{
+        min-height: auto;
+        display:block;
+        padding: 46px 0 18px 0;
+      }
+    }
+
+    /* Prevent overflow from long tokens (IDs, emails, etc.) */
+    .panel, .card, .kpi, .step, .plan, .faq, .footer, .lead, .h1{
+      overflow-wrap:anywhere;
+      word-break: break-word;
+    }
+
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="wrap">
+      <div class="nav">
+        <div class="brand" aria-label="Marca">
+          <div class="logo" aria-hidden="true"></div>
+          <div class="brandtext">
+            <div class="brandtitle">[Tu Empresa]</div>
+            <div class="brandsub">Recuperación de facturas al Estado</div>
+          </div>
+        </div>
+
+        <nav class="navlinks" aria-label="Navegación">
+          <a href="#como-funciona">Cómo funciona</a>
+          <a href="#que-recibes">Qué recibes</a>
+          <a href="#precios">Precios</a>
+          <a href="#faq">Preguntas</a>
+          <a href="#contacto">Contacto</a>
+        </nav>
+
+        <div class="navcta">
+          <button class="hamb" id="hamb" aria-label="Abrir menú" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" width="18" height="18" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16" stroke="rgba(255,255,255,.9)" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <a class="btn" href="#precios">Ver modalidades</a>
+          <a class="btn primary" href="#contacto">Solicitar diagnóstico</a>
+        </div>
+      </div>
+
+      <div class="mobilemenu" id="mobilemenu" aria-label="Menú móvil">
+        <a href="#como-funciona">Cómo funciona</a>
+        <a href="#que-recibes">Qué recibes</a>
+        <a href="#precios">Precios</a>
+        <a href="#faq">Preguntas</a>
+        <a href="#contacto">Contacto</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="wrap">
+        <div class="grid-hero">
+          <div class="panel hero-card">
+            <div class="pill"><span class="dot" aria-hidden="true"></span><span>Solo facturas aceptadas y no pagadas · >30 días · actualización semanal</span></div>
+            <h1 class="h1">Recuperamos tus facturas atrasadas del Estado, sin que tengas que perseguir a nadie.</h1>
+            <p class="lead">
+              Identificamos facturas con más de 30 días de atraso (por fecha de emisión), las priorizamos y gestionamos el pago con finanzas/contabilidad/tesorería
+              hasta que el proveedor reciba el dinero.
+            </p>
+
+            <div class="hero-cta">
+              <a class="btn primary" href="#contacto">
+                <span>Solicitar diagnóstico</span>
+                <svg viewBox="0 0 24 24" fill="none" width="18" height="18" aria-hidden="true">
+                  <path d="M5 12h12" stroke="rgba(255,255,255,.9)" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M13 6l6 6-6 6" stroke="rgba(255,255,255,.9)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </a>
+              <a class="btn secondary" href="#precios">Ver success fee (10%)</a>
+              <a class="btn" href="#como-funciona">Cómo funciona</a>
+            </div>
+
+            <div class="subnote">
+              <span class="check" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M20 6L9 17l-5-5" stroke="rgba(255,255,255,.9)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="tiny">
+                Trabajamos con <strong>mandato</strong> para actuar en nombre del proveedor. Enfocado en <strong>gestión administrativa + cobranza extrajudicial</strong>.
+              </span>
+            </div>
+          </div>
+
+          <div class="panel hero-side">
+            <div class="side-head">
+              <div style="font-weight:800; letter-spacing:-.3px;">En qué somos distintos</div>
+              <div class="badge"><span class="mini" aria-hidden="true"></span><span>Basado en datos públicos</span></div>
+            </div>
+
+            <div class="kpis" role="list">
+              <div class="kpi" role="listitem">
+                <div class="n">> 30 días</div>
+                <div class="t">Enfoque en facturas antiguas</div>
+              </div>
+              <div class="kpi" role="listitem">
+                <div class="n">Semanal</div>
+                <div class="t">Actualización de información</div>
+              </div>
+              <div class="kpi" role="listitem">
+                <div class="n">10%</div>
+                <div class="t">Success fee (si se paga)</div>
+              </div>
+              <div class="kpi" role="listitem">
+                <div class="n">Dos modalidades</div>
+                <div class="t">Gestión o solo lista</div>
+              </div>
+            </div>
+
+            <div class="side-list">
+              <h3>Lo que hacemos, en simple</h3>
+              <ul class="bul">
+                <li>
+                  <span class="ic" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                      <path d="M10 13l2 2 5-5" stroke="rgba(255,255,255,.9)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M20 12a8 8 0 11-16 0 8 8 0 0116 0z" stroke="rgba(255,255,255,.7)" stroke-width="1.5"/>
+                    </svg>
+                  </span>
+                  <span>Detectamos facturas <strong>aceptadas/no pagadas</strong> en múltiples instituciones.</span>
+                </li>
+                <li>
+                  <span class="ic" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                      <path d="M12 3v18" stroke="rgba(255,255,255,.8)" stroke-width="2" stroke-linecap="round"/>
+                      <path d="M6 9l6-6 6 6" stroke="rgba(255,255,255,.8)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M6 15l6 6 6-6" stroke="rgba(255,255,255,.8)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>
+                    </svg>
+                  </span>
+                  <span>Priorizamos por <strong>antigüedad, monto</strong> y riesgo.</span>
+                </li>
+                <li>
+                  <span class="ic" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                      <path d="M4 7h16M4 12h10M4 17h16" stroke="rgba(255,255,255,.9)" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                  </span>
+                  <span>Gestionamos con <strong>finanzas/contabilidad/tesorería</strong> hasta pago.</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="divider"></div>
+            <div class="tiny">
+              Fuentes usadas (resumen): Mercado Público, ChileCompra (Datos Abiertos y API), portales de transparencia, Tesorería, DIPRES, CENABAST, MOP, entre otras.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section id="como-funciona">
+      <div class="wrap">
+        <div class="section-title">
+          <div>
+            <h2>Cómo funciona</h2>
+            <p>Un proceso claro, verificable y orientado a pago efectivo (no “promesas”).</p>
+          </div>
+        </div>
+
+        <div class="steps">
+          <div class="stepbox">
+            <div class="pill"><span class="dot" aria-hidden="true"></span><span>Proceso estándar</span></div>
+            <div class="step">
+              <div class="num" aria-hidden="true">1</div>
+              <div>
+                <h4>Identificación y priorización</h4>
+                <p>Consolidamos datos públicos y priorizamos facturas con más de 30 días de atraso (por fecha de emisión).</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="num" aria-hidden="true">2</div>
+              <div>
+                <h4>Validación documental mínima</h4>
+                <p>Factura + Orden de Compra (OC). Verificamos registro como obligación por pagar en la institución.</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="num" aria-hidden="true">3</div>
+              <div>
+                <h4>Gestión con la institución</h4>
+                <p>Contactamos finanzas/contabilidad/tesorería. Subsanamos observaciones y hacemos seguimiento.</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="num" aria-hidden="true">4</div>
+              <div>
+                <h4>Escalamiento y cierre</h4>
+                <p>Escalamos cuando corresponde y cerramos solo cuando el proveedor recibe el pago.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="cards" aria-label="Beneficios">
+            <div class="card">
+              <div class="iconbig" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M12 6v6l4 2" stroke="rgba(255,255,255,.9)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke="rgba(255,255,255,.7)" stroke-width="1.5"/>
+                </svg>
+              </div>
+              <h3>Enfocado en lo que duele</h3>
+              <p>Facturas antiguas (>30 días), donde suele existir estancamiento administrativo.</p>
+            </div>
+
+            <div class="card">
+              <div class="iconbig" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M4 4h16v6H4z" stroke="rgba(255,255,255,.8)" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M4 14h16v6H4z" stroke="rgba(255,255,255,.8)" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M8 7h8M8 17h8" stroke="rgba(255,255,255,.9)" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <h3>Consolidación “en un lugar”</h3>
+              <p>Unificamos información dispersa para que el proveedor vea y priorice con claridad.</p>
+            </div>
+
+            <div class="card">
+              <div class="iconbig" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M7 11l3 3L17 7" stroke="rgba(255,255,255,.9)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke="rgba(255,255,255,.7)" stroke-width="1.5"/>
+                </svg>
+              </div>
+              <h3>Modelo a éxito</h3>
+              <p>En gestión completa, cobramos comisión solo cuando se paga (success fee).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHAT YOU GET -->
+    <section id="que-recibes">
+      <div class="wrap">
+        <div class="section-title">
+          <div>
+            <h2>Qué recibes</h2>
+            <p>Entregables y alcance explícitos para que el servicio sea fácil de evaluar (por ti y por tu contador).</p>
+          </div>
+        </div>
+
+        <div class="cards">
+          <div class="card">
+            <div class="iconbig" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M4 6h16M4 12h16M4 18h10" stroke="rgba(255,255,255,.9)" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h3>Lista priorizada de facturas</h3>
+            <p>Número de factura (ID), institución, fecha de emisión, monto, RUT del proveedor y descripción.</p>
+          </div>
+
+          <div class="card">
+            <div class="iconbig" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M12 20V10" stroke="rgba(255,255,255,.9)" stroke-width="2" stroke-linecap="round"/>
+                <path d="M7 12l5-5 5 5" stroke="rgba(255,255,255,.9)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M5 20h14" stroke="rgba(255,255,255,.7)" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h3>Gestión completa hasta pago</h3>
+            <p>Validación → contacto → subsanar → seguimiento → escalamiento con finanzas/contabilidad/tesorería.</p>
+          </div>
+
+          <div class="card">
+            <div class="iconbig" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M6 3h12v18H6z" stroke="rgba(255,255,255,.8)" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M9 7h6M9 11h6M9 15h4" stroke="rgba(255,255,255,.9)" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h3>Bitácora y trazabilidad</h3>
+            <p>Registro de gestiones y estado de avance por institución para tener control y previsibilidad.</p>
+          </div>
+        </div>
+
+        <div class="spacer"></div>
+        <div class="panel" style="padding:18px; margin-top:14px;">
+          <div class="wrap" style="padding:0;">
+            <div class="pill"><span class="dot" aria-hidden="true"></span><span>Alcance claro (sin letra chica)</span></div>
+            <div class="spacer"></div>
+            <div class="cards">
+              <div class="card" style="box-shadow:none;">
+                <h3>Incluye</h3>
+                <p class="muted">
+                  Facturas <strong>aceptadas y no pagadas</strong> con antigüedad <strong>&gt; 30 días</strong> (por fecha de emisión).
+                </p>
+              </div>
+              <div class="card" style="box-shadow:none;">
+                <h3>Requiere</h3>
+                <p class="muted">
+                  Mandato + factura + OC. Confirmación de registro como obligación por pagar en la institución.
+                </p>
+              </div>
+              <div class="card" style="box-shadow:none;">
+                <h3>No incluye</h3>
+                <p class="muted">
+                  Cálculo de intereses/reajustes/descuentos legales. (Solo monto y antigüedad, según la información publicada).
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- PRICING -->
+    <section id="precios">
+      <div class="wrap">
+        <div class="section-title">
+          <div>
+            <h2>Precios</h2>
+            <p>Dos modalidades: gestión completa a éxito o entrega de lista para autogestión.</p>
+          </div>
+        </div>
+
+        <div class="pricing-grid">
+          <div class="price pro">
+            <div class="pricehead">
+              <div>
+                <h3>Gestión completa</h3>
+                <p>Nos encargamos del cobro (administrativo + extrajudicial) hasta pago.</p>
+              </div>
+              <div class="tag purple">Recomendado</div>
+            </div>
+
+            <div class="big">10% <small>success fee</small></div>
+            <p class="muted">Comisión sobre el monto efectivamente pagado al proveedor. Puede ajustarse a la baja si la facturación total es muy alta.</p>
+
+            <ul class="feat">
+              <li><span class="tick" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="rgba(255,255,255,.9)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span><span>Trabajamos con <strong>mandato</strong> para actuar en nombre del proveedor.</span></li>
+
+              <li><span class="tick" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="rgba(255,255,255,.9)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span><span>Priorización por <strong>antigüedad</strong> (31–45, 46–60, 61–90, 91–120, 121–150, &gt;150), monto y riesgo.</span></li>
+
+              <li><span class="tick" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="rgba(255,255,255,.9)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span><span>Gestión con finanzas/contabilidad/tesorería + subsanación + seguimiento.</span></li>
+
+              <li><span class="tick" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="rgba(255,255,255,.9)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span><span>“Si no se paga, no cobramos” (modalidad a éxito).</span></li>
+            </ul>
+
+            <div class="disclaimer">
+              Nota: Antigüedad por fecha de emisión, según información pública. Actualización semanal.
+            </div>
+          </div>
+
+          <div class="price">
+            <div class="pricehead">
+              <div>
+                <h3>Solo lista (autogestión)</h3>
+                <p>Te entregamos la lista priorizada para que tu equipo o contador gestione.</p>
+              </div>
+              <div class="tag green">Entrada</div>
+            </div>
+
+            <div class="big">Tarifa <small>por monto de factura</small></div>
+            <p class="muted">Precio calculado por el monto de cada factura (según tu criterio). Ideal si quieres validar primero y gestionar internamente.</p>
+
+            <ul class="feat">
+              <li><span class="tick" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="rgba(255,255,255,.9)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span><span>Lista consolidada con ID (número de factura), institución, fecha, monto y RUT.</span></li>
+
+              <li><span class="tick" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="rgba(255,255,255,.9)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span><span>Priorización automática por antigüedad y monto.</span></li>
+
+              <li><span class="tick" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="rgba(255,255,255,.9)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span><span>Actualización semanal (si contratas continuidad).</span></li>
+
+              <li><span class="tick" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="rgba(255,255,255,.9)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span><span>Ideal para el caso típico: “lo ve mi contador”.</span></li>
+            </ul>
+
+            <div class="disclaimer">
+              Nota: Esta modalidad entrega información priorizada; la gestión la realiza el cliente.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq">
+      <div class="wrap">
+        <div class="section-title">
+          <div>
+            <h2>Preguntas frecuentes</h2>
+            <p>Respuestas directas a las objeciones típicas: contador, confianza y “no quiero problemas”.</p>
+          </div>
+        </div>
+
+        <div class="faq">
+          <details>
+            <summary>
+              ¿Esto es “cobranza” agresiva?
+              <span class="chev" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" width="16" height="16">
+                  <path d="M6 9l6 6 6-6" stroke="rgba(255,255,255,.9)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </summary>
+            <p>
+              No. Es gestión administrativa + cobranza extrajudicial: validación, contacto con finanzas/contabilidad/tesorería, subsanación y seguimiento hasta pago.
+              El alcance está limitado a facturas aceptadas/no pagadas.
+            </p>
+          </details>
+
+          <details>
+            <summary>
+              “Lo ve mi contador”. ¿Cómo lo evaluamos rápido?
+              <span class="chev" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" width="16" height="16">
+                  <path d="M6 9l6 6 6-6" stroke="rgba(255,255,255,.9)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </summary>
+            <p>
+              Enviamos un anexo con alcance, campos de la lista, y el proceso de gestión. Puedes elegir “Solo lista” para autogestión o “Gestión completa” con mandato.
+            </p>
+          </details>
+
+          <details>
+            <summary>
+              ¿Qué necesita el proveedor para empezar?
+              <span class="chev" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" width="16" height="16">
+                  <path d="M6 9l6 6 6-6" stroke="rgba(255,255,255,.9)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </summary>
+            <p>
+              Mandato para actuar en su nombre, y documentación mínima: factura + orden de compra. Con eso iniciamos la confirmación de registro como obligación por pagar y la gestión con la institución.
+            </p>
+          </details>
+
+          <details>
+            <summary>
+              ¿Qué define “antigüedad”?
+              <span class="chev" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" width="16" height="16">
+                  <path d="M6 9l6 6 6-6" stroke="rgba(255,255,255,.9)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </summary>
+            <p>
+              La antigüedad se calcula por la fecha de emisión de la factura. Priorizamos en rangos: 31–45, 46–60, 61–90, 91–120, 121–150 y más de 150 días.
+            </p>
+          </details>
+
+          <details>
+            <summary>
+              ¿Qué pasa si la factura se paga justo antes de la actualización semanal?
+              <span class="chev" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" width="16" height="16">
+                  <path d="M6 9l6 6 6-6" stroke="rgba(255,255,255,.9)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </summary>
+            <p>
+              Puede ocurrir, porque el dato se actualiza semanalmente. En gestión completa confirmamos estado con la institución y cerramos solo cuando el pago esté efectuado.
+            </p>
+          </details>
+
+          <details>
+            <summary>
+              ¿Incluyen intereses o reajustes?
+              <span class="chev" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" width="16" height="16">
+                  <path d="M6 9l6 6 6-6" stroke="rgba(255,255,255,.9)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </summary>
+            <p>
+              No. El servicio se enfoca en monto y antigüedad de facturas aceptadas/no pagadas, y en la gestión para lograr el pago.
+            </p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contacto">
+      <div class="wrap">
+        <div class="section-title">
+          <div>
+            <h2>Contacto</h2>
+            <p>Envíanos el RUT del proveedor y (si puedes) un ejemplo de institución. Te respondemos con el siguiente paso.</p>
+          </div>
+        </div>
+
+        <div class="contact">
+          <div class="form">
+            <div class="pill"><span class="dot" aria-hidden="true"></span><span>Respuesta rápida · evaluación simple</span></div>
+
+            <form id="leadForm" novalidate>
+              <div class="row">
+                <div>
+                  <label for="nombre">Nombre</label>
+                  <input id="nombre" name="nombre" placeholder="Tu nombre" autocomplete="name" required />
+                </div>
+                <div>
+                  <label for="rol">Rol</label>
+                  <select id="rol" name="rol" required>
+                    <option value="" selected disabled>Selecciona</option>
+                    <option>Dueño / Representante legal</option>
+                    <option>Administración / Finanzas</option>
+                    <option>Contador</option>
+                    <option>Otro</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="row">
+                <div>
+                  <label for="email">Email</label>
+                  <input id="email" name="email" type="email" placeholder="correo@empresa.cl" autocomplete="email" required />
+                </div>
+                <div>
+                  <label for="telefono">Teléfono</label>
+                  <input id="telefono" name="telefono" type="tel" placeholder="+56 ..." autocomplete="tel" />
+                </div>
+              </div>
+
+              <label for="rut">RUT del proveedor</label>
+              <input id="rut" name="rut" placeholder="Ej: 76.123.456-7" required />
+
+              <label for="mensaje">Mensaje (opcional)</label>
+              <textarea id="mensaje" name="mensaje" placeholder="Ej: Tenemos facturas antiguas en salud / CENABAST / hospital..."></textarea>
+
+              <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:14px;">
+                <button type="submit" class="btn primary">Enviar solicitud</button>
+                <a class="btn" href="#precios">Ver modalidades</a>
+              </div>
+
+              <div class="helper">
+                Al enviar, se generará un borrador de correo (no se envía automáticamente). Puedes copiarlo y enviarlo desde tu correo.
+              </div>
+
+              <div class="alert" id="ok">Listo. Revisa el borrador que se generó más abajo.</div>
+              <div class="alert err" id="err">Revisa los campos obligatorios (Nombre, Rol, Email y RUT).</div>
+            </form>
+
+            <div class="divider"></div>
+
+            <div>
+              <div style="font-weight:800; margin-bottom:6px;">Borrador de correo (copiar/pegar)</div>
+              <textarea id="draft" readonly style="min-height:170px; opacity:.95;"></textarea>
+              <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;">
+                <button class="btn" id="copyBtn" type="button">Copiar</button>
+                <button class="btn" id="clearBtn" type="button">Limpiar</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" style="padding:18px;">
+            <div class="pill"><span class="dot" aria-hidden="true"></span><span>Para decidir sin fricción</span></div>
+            <h3 style="margin:14px 0 8px 0; letter-spacing:-.2px;">Checklist de evaluación (para dueño y contador)</h3>
+            <p class="muted" style="margin:0 0 12px 0;">
+              Si esto se cumple, el servicio encaja y se entiende rápido:
+            </p>
+
+            <ul class="bul">
+              <li>
+                <span class="ic" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M12 8v8M8 12h8" stroke="rgba(255,255,255,.9)" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke="rgba(255,255,255,.7)" stroke-width="1.5"/>
+                  </svg>
+                </span>
+                <span>Hay facturas <strong>aceptadas/no pagadas</strong> con más de <strong>30 días</strong>.</span>
+              </li>
+              <li>
+                <span class="ic" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M7 11l3 3L17 7" stroke="rgba(255,255,255,.9)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke="rgba(255,255,255,.7)" stroke-width="1.5"/>
+                  </svg>
+                </span>
+                <span>Existe documentación mínima: <strong>Factura + OC</strong>.</span>
+              </li>
+              <li>
+                <span class="ic" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M4 7h16M4 12h16M4 17h10" stroke="rgba(255,255,255,.9)" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                </span>
+                <span>El proveedor quiere que alguien se haga cargo del <strong>seguimiento</strong> con tesorería/contabilidad.</span>
+              </li>
+              <li>
+                <span class="ic" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M12 3v18" stroke="rgba(255,255,255,.8)" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M6 9l6-6 6 6" stroke="rgba(255,255,255,.8)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M6 15l6 6 6-6" stroke="rgba(255,255,255,.55)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+                <span>Se valora priorizar lo más antiguo: <strong>31–45</strong> … <strong>&gt;150</strong> días.</span>
+              </li>
+            </ul>
+
+            <div class="divider"></div>
+            <div class="tiny">
+              Contacto directo: <br/>
+              <strong>Email:</strong> [tu-correo@dominio.cl] <br/>
+              <strong>Teléfono:</strong> [+56 ...] <br/>
+              <strong>Ciudad:</strong> [Chile]
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="wrap">
+        <div class="foot">
+          <div>
+            <div style="font-weight:800; color:rgba(255,255,255,.86);">[Tu Empresa]</div>
+            <div style="margin-top:6px;">
+              Recuperación de facturas del Estado (>30 días) · Gestión administrativa + extrajudicial · Actualización semanal
+            </div>
+          </div>
+          <div>
+            <div style="font-weight:800; color:rgba(255,255,255,.86); margin-bottom:6px;">Enlaces</div>
+            <div style="display:grid; gap:6px;">
+              <a href="#como-funciona">Cómo funciona</a>
+              <a href="#precios">Precios</a>
+              <a href="#faq">Preguntas</a>
+              <a href="#contacto">Contacto</a>
+            </div>
+          </div>
+          <div>
+            <div style="font-weight:800; color:rgba(255,255,255,.86); margin-bottom:6px;">Legal</div>
+            <div style="display:grid; gap:6px;">
+              <a href="javascript:void(0)" onclick="alert('Inserta aquí tu política de privacidad y tratamiento de datos.');">Política de privacidad</a>
+              <a href="javascript:void(0)" onclick="alert('Inserta aquí tus términos y condiciones del servicio.');">Términos del servicio</a>
+            </div>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="tiny">© <span id="year"></span> [Tu Empresa]. Todos los derechos reservados.</div>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    // Helpers
+    const $ = (sel) => document.querySelector(sel);
+
+    // Year
+    $('#year').textContent = new Date().getFullYear();
+
+    // Mobile menu
+    const hamb = $('#hamb');
+    const mobilemenu = $('#mobilemenu');
+    if (hamb) {
+      hamb.addEventListener('click', () => {
+        const open = mobilemenu.classList.toggle('open');
+        hamb.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      mobilemenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+        mobilemenu.classList.remove('open');
+        hamb.setAttribute('aria-expanded', 'false');
+      }));
+    }
+
+    // Smooth scroll for internal anchors
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', (e) => {
+        const id = a.getAttribute('href');
+        if (!id || id === '#') return;
+        const target = document.querySelector(id);
+        if (!target) return;
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    // Lead form -> generate draft email (no auto send)
+    const form = $('#leadForm');
+    const ok = $('#ok');
+    const err = $('#err');
+    const draft = $('#draft');
+    const copyBtn = $('#copyBtn');
+    const clearBtn = $('#clearBtn');
+
+    function sanitize(v){ return (v || '').toString().trim(); }
+
+    function makeDraft({ nombre, rol, email, telefono, rut, mensaje }) {
+      const phoneLine = telefono ? `Teléfono: ${telefono}\n` : '';
+      const msgLine = mensaje ? `\nContexto adicional:\n${mensaje}\n` : '';
+      return (
+`Asunto: Solicitud de diagnóstico — facturas Estado >30 días (aceptadas/no pagadas)
+
+Hola,
+
+Mi nombre es ${nombre} (${rol}). Solicito un diagnóstico para identificar y priorizar facturas del Estado con más de 30 días de atraso (aceptadas y no pagadas) asociadas al siguiente RUT:
+
+RUT del proveedor: ${rut}
+
+Datos de contacto:
+Email: ${email}
+${phoneLine}
+Modalidad de interés:
+- Gestión completa a éxito (success fee 10%) o
+- Solo lista priorizada para autogestión (tarifa por monto de factura)
+
+Por favor, indíquenme el siguiente paso y qué información mínima necesitan (factura + OC y mandato, si corresponde).${msgLine}
+
+Gracias.
+${nombre}`
+      );
+    }
+
+    function validateEmail(v){
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+    }
+
+    if (form) {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        ok.style.display = 'none';
+        err.style.display = 'none';
+
+        const data = {
+          nombre: sanitize($('#nombre').value),
+          rol: sanitize($('#rol').value),
+          email: sanitize($('#email').value),
+          telefono: sanitize($('#telefono').value),
+          rut: sanitize($('#rut').value),
+          mensaje: sanitize($('#mensaje').value)
+        };
+
+        const valid = data.nombre && data.rol && data.email && validateEmail(data.email) && data.rut;
+        if (!valid) {
+          err.style.display = 'block';
+          return;
+        }
+
+        draft.value = makeDraft(data);
+        ok.style.display = 'block';
+
+        // Scroll to draft
+        draft.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        const text = draft.value.trim();
+        if (!text) return alert('No hay borrador para copiar.');
+        try{
+          await navigator.clipboard.writeText(text);
+          alert('Borrador copiado al portapapeles.');
+        } catch {
+          draft.select();
+          document.execCommand('copy');
+          alert('Borrador copiado (modo alternativo).');
+        }
+      });
+    }
+
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        form.reset();
+        draft.value = '';
+        ok.style.display = 'none';
+        err.style.display = 'none';
+      });
+    }
+  </script>
+</body>
+</html>
